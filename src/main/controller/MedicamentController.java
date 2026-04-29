@@ -1,5 +1,5 @@
 
-package View;
+package view;
 
 import connexion.LaConnexion;
 import Login_Register.AlertMessage;
@@ -33,6 +33,48 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 
 public class MedicamentController implements Initializable {
+
+
+    @FXML
+    private TableColumn<Medicament, String> DateCol;
+
+    @FXML
+    private TableColumn<Medicament, String> NameCol;
+
+    @FXML
+    private TableColumn<Medicament, String> QteCol;
+
+    @FXML
+    private TableView<Medicament> TableMedicaments;
+
+    @FXML
+    private Button btnAdd;
+    
+    @FXML
+    private Button VoirPat;
+
+    @FXML
+    private Button btnDelete;
+
+    @FXML
+    private Button btnUpdate;
+
+    @FXML
+    private TableColumn<Medicament,String> idCol;
+
+    @FXML
+    private DatePicker txtDate;
+
+    @FXML
+    private TextField txtNom;
+
+    @FXML
+    private TextField txtQte;
+    
+    @FXML
+    private TextField txtSearchMedicament;
+
+  
      
     @FXML
     void Ajouter() {
@@ -155,6 +197,106 @@ public class MedicamentController implements Initializable {
         }
     
 }
+
+
+
+
+    @FXML
+    void Supprimer() {
+        AlertMessage alert = new AlertMessage();
+        int myIndex = TableMedicaments.getSelectionModel().getSelectedIndex();
+        if (myIndex < 0) {
+            alert.errorMessage("Veuillez sélectionner un médicament.");
+            return;
+        }
+         
+     int id = Integer.parseInt(String.valueOf(TableMedicaments.getItems().get(myIndex).getId()));
+             
+        try 
+        {
+            prepare = con.prepareStatement("delete from medicament where id = ? ");
+            prepare.setInt(1, id);
+            prepare.executeUpdate();
+            
+            alert.sucessMessage("Supprimé avec succés");
+            table();
+            clearForm();
+        } 
+        catch (SQLException ex)
+        {
+             Logger.getLogger(MedicamentController.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+    
+    
+    String query=null;
+    private Connection con=null;
+    PreparedStatement prepare=null;
+    ResultSet result=null;
+    Medicament medicament=null;
+    ObservableList<Medicament> MedicamentList= FXCollections.observableArrayList();
+    @FXML
+   
+    public void table() {
+        table(txtSearchMedicament != null ? txtSearchMedicament.getText() : null);
+    }
+    
+    public void table(String searchTerm) {
+          con=LaConnexion.seConnecter();
+        
+       try 
+       {
+         MedicamentList.clear();
+         boolean hasSearch = searchTerm != null && !searchTerm.trim().isEmpty();
+         query = hasSearch ? "select * from medicament where lower(nom) like ? order by id desc" : "select * from medicament order by id desc";
+         prepare=con.prepareStatement(query);
+         if (hasSearch) {
+             prepare.setString(1, "%" + searchTerm.trim().toLowerCase() + "%");
+         }
+         result=prepare.executeQuery();
+      {
+        while (result.next())
+        {
+           this.MedicamentList.add(new Medicament(result.getInt("id"),
+            result.getString("nom"),result.getInt("qte"),result.getString("dateexpiration")));
+       }
+    } 
+                TableMedicaments.setItems(MedicamentList);
+                idCol.setCellValueFactory(new PropertyValueFactory<>("id"));   
+                NameCol.setCellValueFactory(new PropertyValueFactory<>("nom"));   
+                QteCol.setCellValueFactory(new PropertyValueFactory<>("qte"));  
+                DateCol.setCellValueFactory(new PropertyValueFactory<>("date"));   
+               
+       }
+       
+       catch (SQLException ex) 
+       {
+             Logger.getLogger(MedicamentController.class.getName()).log(Level.SEVERE, null, ex);
+       }
+             TableMedicaments.setRowFactory( tv -> {
+             TableRow<Medicament> myRow = new TableRow<>();
+             myRow.setOnMouseClicked (event -> 
+             {
+                if (event.getClickCount() == 1 && (!myRow.isEmpty()))
+                {
+                    int myIndex = TableMedicaments.getSelectionModel().getSelectedIndex();
+         
+               
+                   txtNom.setText(TableMedicaments.getItems().get(myIndex).getNom());
+                   txtQte.setText(String.valueOf(TableMedicaments.getItems().get(myIndex).getQte()));
+                   String dateString = TableMedicaments.getItems().get(myIndex).getDate();
+                    try {
+                        LocalDate date = LocalDate.parse(dateString);
+                        txtDate.setValue(date);
+                    } catch (DateTimeParseException ex) {
+                        txtDate.setValue(LocalDate.now().plusDays(1));
+                    }
+        
+                }
+             });
+                return myRow;
+                   });
+      }
   
    
 }
