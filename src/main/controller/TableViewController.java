@@ -156,5 +156,81 @@ public class TableViewController implements Initializable {
         }
     
     }
+    @FXML
+    void Redirect() {
+     try {
+         FXMLLoader loader = new FXMLLoader(getClass().getResource("Medicament.fxml"));
+         Parent tableViewParent = loader.load();
+         Scene tableViewScene = new Scene(tableViewParent);
+         Stage stage = (Stage) VoirMed.getScene().getWindow();
+         stage.setScene(tableViewScene);
+         stage.show();
+     } catch (IOException ex) {
+         Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, null, ex);
+     }
+    }
+     @FXML
+    void RetourPatient() {
+     try {
+         FXMLLoader loader = new FXMLLoader(getClass().getResource("TableView.fxml"));
+         Parent tableViewParent = loader.load();
+         Scene tableViewScene = new Scene(tableViewParent);
+         Stage stage = (Stage) btnRetour.getScene().getWindow();
+         stage.setScene(tableViewScene);
+         stage.show();
+     } catch (IOException ex) {
+         Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, null, ex);
+     }
+    }
+
+    @FXML
+    void Supprimer() {
+   
+     int myIndex = TablePatients.getSelectionModel().getSelectedIndex();
+         
+     int id = Integer.parseInt(String.valueOf(TablePatients.getItems().get(myIndex).getId()));
+             
+        try 
+        {
+            prepare = con.prepareStatement("delete from patient where id = ? ");
+            prepare.setInt(1, id);
+            prepare.executeUpdate();
+            
+            AlertMessage alert = new AlertMessage();
+            alert.sucessMessage("Supprimé avec succés");
+            table();
+            clearForm();
+        } 
+        catch (SQLException ex)
+        {
+            Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+     @FXML
+    private Button btnAccueil;
+    @FXML
+    private void goAccueil(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/View/accueil.fxml"));
+            Parent accueilParent = loader.load();
+            Scene accueilScene = new Scene(accueilParent);
+            Stage stage = null;
+            if (btnAccueil != null && btnAccueil.getScene() != null) {
+                stage = (Stage) btnAccueil.getScene().getWindow();
+            } else if (event != null && event.getSource() instanceof Button) {
+                Button sourceButton = (Button) event.getSource();
+                if (sourceButton.getScene() != null) {
+                    stage = (Stage) sourceButton.getScene().getWindow();
+                }
+            }
+            if (stage != null) {
+                stage.setScene(accueilScene);
+            } else {
+                System.err.println("Unable to get the current stage for navigation.");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
      
 }
