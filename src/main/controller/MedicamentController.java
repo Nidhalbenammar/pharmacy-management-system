@@ -297,6 +297,79 @@ public class MedicamentController implements Initializable {
                 return myRow;
                    });
       }
+
+
+    @FXML
+    void Redirect() {
+     try {
+         FXMLLoader loader = new FXMLLoader(getClass().getResource("TableView.fxml"));
+         Parent tableViewParent = loader.load();
+         Scene tableViewScene = new Scene(tableViewParent);
+         Stage stage = (Stage) VoirPat.getScene().getWindow();
+         stage.setScene(tableViewScene);
+         stage.show();
+     } catch (IOException ex) {
+         Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, null, ex);
+     }
+    }
+    public void clearForm(){
+         txtNom.setText("");
+         txtQte.setText("");
+         txtDate.setValue(LocalDate.now());
+
+        
+    }
+    
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+        table();
+        if (txtDate != null) {
+            txtDate.setValue(LocalDate.now().plusDays(1));
+        }
+        if (txtSearchMedicament != null) {
+            txtSearchMedicament.textProperty().addListener((obs, oldV, newV) -> table(newV));
+        }
+        showLowStockAlerts();
+    }    
+    
+    private boolean medicamentNameExists(String nom, Integer excludeId) throws SQLException {
+        String sql = excludeId == null
+                ? "select count(*) as total from medicament where lower(nom)=lower(?)"
+                : "select count(*) as total from medicament where lower(nom)=lower(?) and id <> ?";
+        PreparedStatement stmt = con.prepareStatement(sql);
+        stmt.setString(1, nom);
+        if (excludeId != null) {
+            stmt.setInt(2, excludeId);
+        }
+        ResultSet rs = stmt.executeQuery();
+        return rs.next() && rs.getInt("total") > 0;
+    }
+    
+    private void showLowStockAlerts() {
+        try {
+            con = LaConnexion.seConnecter();
+            if (con == null) {
+                return;
+            }
+            PreparedStatement stmt = con.prepareStatement(
+                    "select nom, qte from medicament where qte <= 10 order by qte asc, nom asc");
+            ResultSet rs = stmt.executeQuery();
+            StringBuilder msg = new StringBuilder();
+            while (rs.next()) {
+                msg.append("- ")
+                   .append(rs.getString("nom"))
+                   .append(" : ")
+                   .append(rs.getInt("qte"))
+                   .append("\n");
+            }
+            if (msg.length() > 0) {
+                new AlertMessage().warningMessage("Stock faible (<=10):\n" + msg);
+            }
+        } catch (SQLException ex) {
+            Logger.getLogger(MedicamentController.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
   
    
 }
+   
