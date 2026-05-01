@@ -232,5 +232,139 @@ public class TableViewController implements Initializable {
             e.printStackTrace();
         }
     }
-     
+    
+    void Lister() {
+    ListeMedicaments.setVisible(true);
+    int myIndex = TablePatients.getSelectionModel().getSelectedIndex();
+    int id = Integer.parseInt(String.valueOf(TablePatients.getItems().get(myIndex).getId()));
+
+    try {
+        prepare = con.prepareStatement("Select nom,prenom from patient where id = ? ");
+        prepare.setInt(1, id);
+        result2 = prepare.executeQuery();
+
+        while (result2.next()) {
+            ListeNom.setText(result2.getString("nom"));
+            ListePrenom.setText(result2.getString("prenom"));
+        }
+
+        prepare2 = con.prepareStatement("select id_med from listemedicaments where id_pat = ?");
+        prepare2.setInt(1, id);
+        result3 = prepare2.executeQuery();
+
+        MedList.clear();
+        while (result3.next()) {
+            int idmed = result3.getInt("id_med");
+
+            prepare3 = con.prepareStatement("select nom from medicament where id = ?");
+            prepare3.setInt(1, idmed);
+            result4 = prepare3.executeQuery();
+
+            while (result4.next()) {
+                String medicamentNom = result4.getString("nom");
+                MedList.add(medicamentNom);
+                //System.out.println("medicament ajouté : " + medicamentNom);
+            }
+        }
+
+        ComboMed.setItems(MedList);
+      
+    } catch (SQLException ex) {
+        Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, null, ex);
+    }
+    }
+     @FXML
+    void AfficherAjouterMedicament() {
+        btnAddMed.setVisible(true);
+        cmbMedicaments.setVisible(true);
+        afficherMed.setVisible(false);
+    }
+     @FXML
+    void AjouterMedicament() {
+        afficherMed.setVisible(true);
+         cmbMedicaments.setVisible(false);
+         String selectedMedication = cmbMedicaments.getValue();
+         if ((selectedMedication == null || selectedMedication.trim().isEmpty()) && cmbMedicaments.getEditor() != null) {
+             selectedMedication = cmbMedicaments.getEditor().getText();
+         }
+        AlertMessage alert=new AlertMessage();
+        int myIndex = TablePatients.getSelectionModel().getSelectedIndex();
+        if (myIndex < 0) {
+            alert.errorMessage("Veuillez sélectionner un patient.");
+            return;
+        }
+        if (selectedMedication == null || selectedMedication.trim().isEmpty()) {
+            alert.errorMessage("Veuillez sélectionner un médicament.");
+            return;
+        }
+        int patientId = TablePatients.getItems().get(myIndex).getId();
+        try {
+            con = LaConnexion.seConnecter();
+            if (con == null) {
+                alert.errorMessage("Connexion base de données indisponible.");
+                return;
+            }
+            con.setAutoCommit(false);
+            PreparedStatement getMedStmt = con.prepareStatement("select id, qte from medicament where nom = ?");
+            getMedStmt.setString(1, selectedMedication);
+            ResultSet medRs = getMedStmt.executeQuery();
+            if (!medRs.next()) {
+                alert.errorMessage("Médicament introuvable.");
+                con.rollback();
+                return;
+            }
+            int medId = medRs.getInt("id");
+            int qte = medRs.getInt("qte");
+            if (qte <= 0) {
+                alert.errorMessage("Stock insuffisant pour ce médicament.");
+                con.rollback();
+                return;
+            }
+
+            PreparedStatement insertStmt = con.prepareStatement("insert into listemedicaments (id_pat, id_med) values (?,?)");
+            insertStmt.setInt(1, patientId);
+            insertStmt.setInt(2, medId);
+            insertStmt.executeUpdate();
+
+            PreparedStatement updateQteStmt = con.prepareStatement("update medicament set qte = qte - 1 where id = ? and qte > 0");
+            updateQteStmt.setInt(1, medId);
+            int updated = updateQteStmt.executeUpdate();
+            if (updated == 0) {
+                alert.errorMessage("Impossible de décrémenter le stock (déjà à 0).");
+                con.rollback();
+                return;
+            }
+
+            con.commit();
+            alert.sucessMessage("Médicament ajouté avec succès au patient.");
+            if (qte - 1 <= 10) {
+                alert.warningMessage("Attention: stock faible pour " + selectedMedication + " (" + (qte - 1) + " restants).");
+            }
+            loadMedicaments();
+            table();
+            clearForm();
+        } catch (SQLException ex) {
+            try {
+                if (con != null) {
+                    con.rollback();
+                }
+            } catch (SQLException rollbackEx) {
+                Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, null, rollbackEx);
+            }
+            Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, null, ex);
+            alert.errorMessage("Erreur lors de l'ajout du médicament au patient.");
+        } finally {
+            try {
+                if (con != null) {
+                    con.setAutoCommit(true);
+                }
+            } catch (SQLException ex) {
+                Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+        
+
+    }
+
 }
+     
