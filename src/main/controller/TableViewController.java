@@ -365,6 +365,127 @@ public class TableViewController implements Initializable {
         
 
     }
+    public void table() {
+        table(txtSearchPatient != null ? txtSearchPatient.getText() : null);
+    }
+    public void table(String searchTerm) {
+          con=LaConnexion.seConnecter(); 
+       
+       try 
+       {
+         PatientsList.clear();
+         boolean hasSearch = searchTerm != null && !searchTerm.trim().isEmpty();
+         query = hasSearch ? "select * from patient where lower(nom) like ? order by id desc" : "select * from patient order by id desc";
+         prepare=con.prepareStatement(query);
+         if (hasSearch) {
+             prepare.setString(1, "%" + searchTerm.trim().toLowerCase() + "%");
+         }
+         result=prepare.executeQuery();
+      {
+        while (result.next())
+        {
+           this.PatientsList.add(new Patient(result.getInt("id"),
+            result.getString("nom"),result.getString("prenom"),result.getInt("tel"),result.getString("adresse")));
+       }
+    } 
+                TablePatients.setItems(PatientsList);
+                 idCol.setCellValueFactory(new PropertyValueFactory<>("id"));   
+                 NameCol.setCellValueFactory(new PropertyValueFactory<>("nom"));   
+                PrenomCol.setCellValueFactory(new PropertyValueFactory<>("prenom"));  
+                 AdresseCol.setCellValueFactory(new PropertyValueFactory<>("adresse"));
+                TelCol.setCellValueFactory(new PropertyValueFactory<>("tel"));   
+               
+       }
+       
+       catch (SQLException ex) 
+       {
+            Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, null, ex);
+       }
+             TablePatients.setRowFactory( tv -> {
+             TableRow<Patient> myRow = new TableRow<>();
+             myRow.setOnMouseClicked (event -> 
+             {
+                if (event.getClickCount() == 1 && (!myRow.isEmpty()))
+                {
+                    int myIndex = TablePatients.getSelectionModel().getSelectedIndex();
+         
+               
+                   txtNom.setText(TablePatients.getItems().get(myIndex).getNom());
+                   txtPrenom.setText(TablePatients.getItems().get(myIndex).getPrenom());
+                   txtTel.setText(String.valueOf(TablePatients.getItems().get(myIndex).getTel()));
+                   txtAdresse.setText(TablePatients.getItems().get(myIndex).getAdresse());
+                   
+                           
+                         
+                           
+                }
+             });
+                return myRow;
+                   });
+    
+    
+      }
+    public void clearForm(){
+         txtNom.setText("");
+         txtPrenom.setText("");
+         txtTel.setText("");
+         txtAdresse.setText("");
+    }
+    private void loadMedicaments() {
+        con=LaConnexion.seConnecter(); 
+    try {
+        String search = txtSearchMedicament != null ? txtSearchMedicament.getText() : null;
+        boolean hasSearch = search != null && !search.trim().isEmpty();
+        String query = hasSearch ? "select nom from medicament where lower(nom) like ? order by nom" : "select nom from medicament order by nom";
+        prepare = con.prepareStatement(query);
+        if (hasSearch) {
+            prepare.setString(1, "%" + search.trim().toLowerCase() + "%");
+        }
+        result = prepare.executeQuery();
+        allMedicaments.clear();
+        while (result.next()) {
+            allMedicaments.add(result.getString("nom"));
+        }
+        cmbMedicaments.setItems(FXCollections.observableArrayList(allMedicaments));
+    } catch (SQLException ex) {
+        Logger.getLogger(TableViewController.class.getName()).log(Level.SEVERE, null, ex);
+    }
+}
+    
+    private void setupMedicamentsComboSearch() {
+        if (cmbMedicaments == null) {
+            return;
+        }
+        cmbMedicaments.setEditable(true);
+        cmbMedicaments.getEditor().textProperty().addListener((obs, oldV, newV) -> {
+            String typed = newV == null ? "" : newV.trim().toLowerCase();
+            ObservableList<String> filtered = FXCollections.observableArrayList();
+            for (String med : allMedicaments) {
+                if (typed.isEmpty() || med.toLowerCase().contains(typed)) {
+                    filtered.add(med);
+                }
+            }
+            cmbMedicaments.setItems(filtered);
+            cmbMedicaments.show();
+        });
+    }
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+        if (txtSearchPatient != null) {
+            txtSearchPatient.textProperty().addListener((obs, oldV, newV) -> table(newV));
+        }
+        if (txtSearchMedicament != null) {
+            txtSearchMedicament.textProperty().addListener((obs, oldV, newV) -> loadMedicaments());
+        }
+        setupMedicamentsComboSearch();
+        loadMedicaments();
+        table();
+        if (btnAccueil != null) {
+            boolean isSuperadmin = "superadmin".equalsIgnoreCase(Login_registerController.currentUsername);
+            btnAccueil.setVisible(isSuperadmin);
+            btnAccueil.setManaged(isSuperadmin);
+        }
+    }    
 
 }
      
