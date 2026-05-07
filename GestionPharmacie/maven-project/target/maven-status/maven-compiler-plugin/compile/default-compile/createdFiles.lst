@@ -1,0 +1,9 @@
+controller/MedicamentController.class
+controller/DashboardController.class
+controller/TableViewController.class
+controller/UserController.class
+controller/AccueilController.class
+controller/Login_registerController.class
+controller/AlertMessage.class
+controller/Launch.class
+controller/UserController$UserLoginRow.class
