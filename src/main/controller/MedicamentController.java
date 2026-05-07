@@ -1,10 +1,10 @@
 
-package view;
+package controller;
 
 import connexion.LaConnexion;
-import Login_Register.AlertMessage;
-import Models.Medicament;
-import Models.Patient;
+import controller.AlertMessage;
+import model.Medicament;
+import model.Patient;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.Connection;

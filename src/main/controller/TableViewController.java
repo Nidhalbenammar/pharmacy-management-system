@@ -1,6 +1,6 @@
 package controller;
 
-import Connexion.LaConnexion;
+import connexion.LaConnexion;
 import model.Patient;
 import java.io.IOException;
 

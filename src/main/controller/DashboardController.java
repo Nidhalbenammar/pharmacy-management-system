@@ -1,6 +1,6 @@
-package View;
+package controller;
 
-import Connexion.LaConnexion;
+import connexion.LaConnexion;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;

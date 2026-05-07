@@ -1,4 +1,4 @@
-package View;
+package controller;
 
 import javafx.beans.property.SimpleStringProperty;
 import Connexion.LaConnexion;
