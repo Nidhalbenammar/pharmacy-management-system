@@ -33,15 +33,16 @@ public class DashboardController {
 
     @FXML
     private Button btnRetourAccueil;
+
     @FXML
-     @FXML
     public void initialize() {
         loadPatientMedicamentsChart();
         loadMedicamentQteChart();
         loadTopUsersChart();
         loadTopExpiringMedicamentsChart();
     }
-        private void loadPatientMedicamentsChart() {
+
+    private void loadPatientMedicamentsChart() {
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         series.setName("Nombre de medicaments");
 
@@ -69,5 +70,101 @@ public class DashboardController {
             e.printStackTrace();
         }
     }
-    
+
+    private void loadMedicamentQteChart() {
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.setName("Quantite");
+
+        String sql = "SELECT nom, qte FROM medicament ORDER BY qte DESC";
+
+        try {
+            Connection con = LaConnexion.seConnecter();
+            if (con == null) {
+                return;
+            }
+            PreparedStatement stmt = con.prepareStatement(sql);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                String nomMedicament = rs.getString("nom");
+                int qte = rs.getInt("qte");
+                series.getData().add(new XYChart.Data<>(nomMedicament, qte));
+            }
+            medicamentQteChart.getData().clear();
+            medicamentQteChart.getData().add(series);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
+
+    private void loadTopUsersChart() {
+        ObservableList<PieChart.Data> pieData = FXCollections.observableArrayList();
+
+        String sql = "SELECT u.username, COUNT(l.id) AS total_logins " +
+                     "FROM users u " +
+                     "JOIN login l ON u.id = l.id_user " +
+                     "GROUP BY u.id, u.username " +
+                     "ORDER BY total_logins DESC";
+
+        try {
+            Connection con = LaConnexion.seConnecter();
+            if (con == null) {
+                return;
+            }
+            PreparedStatement stmt = con.prepareStatement(sql);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                String username = rs.getString("username");
+                int totalLogins = rs.getInt("total_logins");
+                pieData.add(new PieChart.Data(username + " (" + totalLogins + ")", totalLogins));
+            }
+            topUsersChart.setData(pieData);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void loadTopExpiringMedicamentsChart() {
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.setName("Top 5 expirant ce mois");
+
+        String sql = "SELECT nom, qte, " +
+                     "COALESCE(STR_TO_DATE(dateexpiration, '%Y-%m-%d'), STR_TO_DATE(dateexpiration, '%d/%m/%Y')) AS exp_date " +
+                     "FROM medicament " +
+                     "WHERE COALESCE(STR_TO_DATE(dateexpiration, '%Y-%m-%d'), STR_TO_DATE(dateexpiration, '%d/%m/%Y')) IS NOT NULL " +
+                     "AND MONTH(COALESCE(STR_TO_DATE(dateexpiration, '%Y-%m-%d'), STR_TO_DATE(dateexpiration, '%d/%m/%Y'))) = MONTH(CURDATE()) " +
+                     "AND YEAR(COALESCE(STR_TO_DATE(dateexpiration, '%Y-%m-%d'), STR_TO_DATE(dateexpiration, '%d/%m/%Y'))) = YEAR(CURDATE()) " +
+                     "ORDER BY exp_date ASC LIMIT 5";
+
+        try {
+            Connection con = LaConnexion.seConnecter();
+            if (con == null) {
+                return;
+            }
+            PreparedStatement stmt = con.prepareStatement(sql);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                String nomMedicament = rs.getString("nom");
+                int qte = rs.getInt("qte");
+                series.getData().add(new XYChart.Data<>(nomMedicament, qte));
+            }
+            expiringMedicamentsChart.getData().clear();
+            expiringMedicamentsChart.getData().add(series);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void goAccueil(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/View/accueil.fxml"));
+            Parent accueilParent = loader.load();
+            Scene accueilScene = new Scene(accueilParent);
+            Stage stage = (Stage) btnRetourAccueil.getScene().getWindow();
+            stage.setScene(accueilScene);
+            stage.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
