@@ -1,9 +1,14 @@
 controller/MedicamentController.class
 controller/DashboardController.class
+Models/LoginEvent.class
 controller/TableViewController.class
 controller/UserController.class
 controller/AccueilController.class
 controller/Login_registerController.class
+Models/User.class
+Models/Medicament.class
+Models/Patient.class
 controller/AlertMessage.class
+Connexion/LaConnexion.class
 controller/Launch.class
 controller/UserController$UserLoginRow.class

@@ -1,8 +1,7 @@
-
 package controller;
 
 import Connexion.LaConnexion;
-import Login_Register.AlertMessage;
+import controller.Login_registerController;
 import Models.Medicament;
 import Models.Patient;
 import java.io.IOException;
@@ -32,13 +31,8 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 
-/**
- * FXML Controller class
- *
- * @author nidha
- */
 public class MedicamentController implements Initializable {
-     @FXML
+    @FXML
     private TableColumn<Medicament, String> DateCol;
 
     @FXML
@@ -182,7 +176,7 @@ public class MedicamentController implements Initializable {
                 alert.errorMessage("Un médicament avec ce nom existe déjà.");
                 return;
             }
-
+            
             prepare = con.prepareStatement("update medicament set nom = ?, qte = ?, dateexpiration = ? where id = ?");
             prepare.setString(1, nom);
             prepare.setInt(2, qte);
@@ -199,7 +193,6 @@ public class MedicamentController implements Initializable {
         }
     
 }
-
 
     @FXML
     void Supprimer() {
@@ -291,12 +284,6 @@ public class MedicamentController implements Initializable {
                     } catch (DateTimeParseException ex) {
                         txtDate.setValue(LocalDate.now().plusDays(1));
                     }
-
-
-                   
-                           
-                         
-                           
                 }
              });
                 return myRow;
@@ -307,7 +294,7 @@ public class MedicamentController implements Initializable {
        @FXML
     void Redirect() {
      try {
-         FXMLLoader loader = new FXMLLoader(getClass().getResource("TableView.fxml"));
+         FXMLLoader loader = new FXMLLoader(getClass().getResource("/View/TableView.fxml"));
          Parent tableViewParent = loader.load();
          Scene tableViewScene = new Scene(tableViewParent);
          Stage stage = (Stage) VoirPat.getScene().getWindow();

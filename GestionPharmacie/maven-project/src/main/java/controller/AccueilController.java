@@ -36,7 +36,7 @@ public class AccueilController {
     @FXML
     private void handleButtonLogout() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/controller/Login_register.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/View/Login_register.fxml"));
             Parent loginParent = loader.load();
             Scene loginScene = new Scene(loginParent);
             Stage stage = (Stage) buttonLogout.getScene().getWindow();

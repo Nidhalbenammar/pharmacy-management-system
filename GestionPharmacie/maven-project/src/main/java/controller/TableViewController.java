@@ -1,13 +1,7 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
+
 package controller;
 
 import Connexion.LaConnexion;
-import Login_Register.AlertMessage;
-import Login_Register.Login_registerController;
 import Models.Patient;
 import java.io.IOException;
 
@@ -38,11 +32,6 @@ import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 
 
-/**
- * FXML Controller class
- *
- * @author nidha
- */
 public class TableViewController implements Initializable {
     @FXML
     private Button buttonLogout;
@@ -66,7 +55,7 @@ public class TableViewController implements Initializable {
         }
         // Redirection vers la page de login
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/Login_Register/Login_register.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/View/Login_register.fxml"));
             Parent loginParent = loader.load();
             Scene loginScene = new Scene(loginParent);
             Stage stage = (Stage) buttonLogout.getScene().getWindow();
@@ -81,7 +70,7 @@ public class TableViewController implements Initializable {
     private int getCurrentUserId() {
         // TODO: Remplacer par la vraie logique de récupération de l'utilisateur connecté
         // Par exemple, stocker l'id dans une variable statique lors du login
-        return Login_Register.Login_registerController.currentUserId;
+        return Login_registerController.currentUserId;
     }
  @FXML
     private TableColumn<Patient, String> AdresseCol;
@@ -304,7 +293,7 @@ public class TableViewController implements Initializable {
      @FXML
     void Redirect() {
      try {
-         FXMLLoader loader = new FXMLLoader(getClass().getResource("Medicament.fxml"));
+         FXMLLoader loader = new FXMLLoader(getClass().getResource("/View/Medicament.fxml"));
          Parent tableViewParent = loader.load();
          Scene tableViewScene = new Scene(tableViewParent);
          Stage stage = (Stage) VoirMed.getScene().getWindow();
@@ -317,7 +306,7 @@ public class TableViewController implements Initializable {
      @FXML
     void RetourPatient() {
      try {
-         FXMLLoader loader = new FXMLLoader(getClass().getResource("TableView.fxml"));
+         FXMLLoader loader = new FXMLLoader(getClass().getResource("/View/TableView.fxml"));
          Parent tableViewParent = loader.load();
          Scene tableViewScene = new Scene(tableViewParent);
          Stage stage = (Stage) btnRetour.getScene().getWindow();

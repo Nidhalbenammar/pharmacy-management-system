@@ -1,8 +1,4 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
+
 package controller;
 
 import java.sql.PreparedStatement;
@@ -28,11 +24,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-/**
- * FXML Controller class
- *
- * @author nidha
- */
+
 public class Login_registerController implements Initializable {
     // Stocke l'id de l'utilisateur actuellement connecté
     public static int currentUserId = -1;
